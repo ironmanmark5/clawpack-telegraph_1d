@@ -2,8 +2,11 @@
 
 Os links abrem os arquivos de referência. Para refazer os cálculos, siga o
 [guia de instalação](../COMO-REPRODUZIR.md) e execute `python reproduzir.py`
-na raiz do projeto. Os diagramas conceituais da monografia não dependem de
-simulações.
+na raiz do projeto.
+
+**Figura A.1 — [Fluxo de uma simulação da equação do telegrafista no Clawpack](fluxo-classic.svg).**
+O diagrama acompanha a execução desde a preparação dos dados em Python até a
+análise dos quadros gerados pelo Classic em Fortran.
 
 ## Parâmetros (Capítulo 5)
 

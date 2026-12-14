@@ -5,8 +5,9 @@ com orientação da **Profa. DSc. Juliana Bertoco**.
 
 O [Classic Clawpack](https://www.clawpack.org/) resolve em Fortran a equação
 $u_{tt}+a\,u_t=c^2u_{xx}+b\,u$. Os scripts Python configuram as simulações,
-calculam erros e amplitudes e geram as figuras. Todo o procedimento pode ser
-executado sem acesso ao texto da monografia.
+calculam erros e amplitudes e geram as figuras. O [fluxograma](#fluxo-da-simulação)
+mostra como essas etapas se conectam. Todo o procedimento pode ser executado
+sem acesso ao texto da monografia.
 
 ## Consultar os resultados
 
@@ -57,6 +58,17 @@ use outro destino, por exemplo `python reproduzir.py --saida reproducoes/segunda
 Veja [Como reproduzir](COMO-REPRODUZIR.md) para executar apenas um estudo,
 conferir tolerâncias ou diagnosticar falhas. Os arquivos brutos `fort.*` são
 gerados localmente e não acompanham o clone.
+
+## Fluxo da simulação
+
+O fluxograma mostra como o Clawpack avança no tempo e decide quando repetir
+um passo ou gravar um quadro para análise.
+
+<p align="center">
+  <a href="docs/fluxo-classic.svg">
+    <img src="docs/fluxo-classic.svg" width="620" alt="Fluxograma: configuração em Python, inicialização e avanço em Fortran, controle de CFL, gravação dos quadros e análise em Python.">
+  </a>
+</p>
 
 ## Código, dados e citação
 
