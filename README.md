@@ -61,14 +61,51 @@ gerados localmente e não acompanham o clone.
 
 ## Fluxo da simulação
 
-O fluxograma mostra como o Clawpack avança no tempo e decide quando repetir
-um passo ou gravar um quadro para análise.
+O Classic ajusta o passo de tempo para manter a CFL próxima de 0,9. Se a CFL
+ultrapassa 1, ele descarta a tentativa e repete o passo com um intervalo menor.
+Os 65 quadros são gravados em instantes fixos, de 0 a 0,8.
 
-<p align="center">
-  <a href="docs/fluxo-classic.svg">
-    <img src="docs/fluxo-classic.svg" width="620" alt="Fluxograma: configuração em Python, inicialização e avanço em Fortran, controle de CFL, gravação dos quadros e análise em Python.">
-  </a>
-</p>
+```mermaid
+---
+config:
+  flowchart:
+    curve: rounded
+    wrappingWidth: 380
+    nodeSpacing: 44
+    rankSpacing: 24
+    padding: 10
+---
+flowchart TD
+    accTitle: Fluxo da simulação no Classic Clawpack
+    accDescr: Python prepara os dados. O Classic inicializa a solução, repete os passos que excedem o limite de CFL e grava os quadros programados. Python analisa as saídas.
+
+    entrada(["<b>Python · setrun.py</b><br/>claw.data e setprob.data"]):::python
+    inicio("<b>Classic Clawpack · Fortran</b><br/>setprob lê os parâmetros e qinit inicializa Q<br/>out1 grava o quadro inicial"):::classic
+    passo("<b>Avanço de um passo</b><br/>bc1 · condições de contorno<br/>step1 · propagação com rp1 e limitador MC<br/>src1 · integração da fonte"):::classic
+    cfl{{"CFL ≤ 1?"}}:::teste
+    repetir("<b>Passo rejeitado</b><br/>Restaurar Q e t<br/>Reduzir Δt"):::rejeitado
+    retorno(["Retomar o cálculo"]):::classic
+    tempo{{"Atingiu o instante de saída?"}}:::teste
+    gravar("<b>out1 · Gravar quadro</b><br/>fort.qNNNN e fort.tNNNN"):::classic
+    fim{{"Último quadro?"}}:::teste
+    analise(["<b>Python · Análise</b><br/>Perfis, amplitudes e convergência"]):::python
+
+    entrada --> inicio --> passo --> cfl
+    cfl -->|Sim| tempo
+    tempo -->|Sim| gravar --> fim
+    fim -->|Sim| analise
+    cfl -->|Não| repetir --> retorno
+    tempo -->|Não| retorno
+    fim -->|Não| retorno
+    retorno --> passo
+
+    classDef python fill:#2da44e18,stroke:#2da44e,stroke-width:2px
+    classDef classic fill:#388bfd12,stroke:#388bfd,stroke-width:1.5px
+    classDef teste fill:#bf870018,stroke:#bf8700,stroke-width:1.5px
+    classDef rejeitado fill:#f8514912,stroke:#da3633,stroke-dasharray:5 3
+    linkStyle 7,8 stroke:#e5534b,stroke-width:1.5px
+    linkStyle 9,10,11 stroke:#388bfd,stroke-width:1.5px
+```
 
 ## Código, dados e citação
 
