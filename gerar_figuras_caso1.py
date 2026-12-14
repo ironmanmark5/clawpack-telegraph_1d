@@ -63,9 +63,9 @@ class Serie:
     tempo: float
 
 
-def series():  # noqa: D103
+def series(raiz=RAIZ):
     pastas = []
-    for caminho in RAIZ.glob("output_malha_*"):
+    for caminho in raiz.glob("output_malha_*"):
         sufixo = caminho.name.rsplit("_", 1)[-1]
         if caminho.is_dir() and sufixo.isdigit() and int(sufixo) in ESTILOS:
             pastas.append((int(sufixo), caminho))
@@ -184,12 +184,14 @@ def figura(pastas, tempo: float, destino: Path, nome: str) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dados", type=Path, default=RAIZ,
+                        help="Diretório que contém as cinco séries output_malha_*")
     parser.add_argument("--destino", type=Path, default=RAIZ / "resultados" / "figuras")
     args = parser.parse_args()
     destino = args.destino.expanduser().resolve()
 
     estilo()
-    pastas = series()
+    pastas = series(args.dados.expanduser().resolve())
     if not pastas:
         raise SystemExit("nenhuma série output_malha_* encontrada")
     print("Malhas:", ", ".join(p.name for p in pastas))

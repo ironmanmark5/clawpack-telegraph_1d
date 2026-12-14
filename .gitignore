@@ -4,15 +4,16 @@ plots_*/
 _output/
 _plots/
 __pycache__/
+/.venv/
+/reproducoes/
 
-#ignorar o conteúdo da pasta PRISM-conteudos, inclusive a propria pasta
+# A monografia e as cópias de trabalho ficam fora do material computacional.
 PRISM-conteudos/*
 PRISM/*
 arquivo-PRISM-conteudos-15-10-2026/*
-
-# Garante que a pasta resultados NUNCA seja ignorada
-#!resultados/
-#!resultados/*.png
+1_tcc-principal-UFLA*
+TCC-comentado.pdf
+Ata-Final_Digitalizada.pdf
 
 # Arquivos de dados temporários do Clawpack
 *.data
@@ -41,3 +42,7 @@ ANALISE_TCC.md
 verificacao_heaviside.py
 resultados/heaviside/
 resultados/heaviside_1024/
+
+# Pacote gerado para envio a orientadora (copia dos arquivos do repositorio)
+para-orientadora/
+para-orientadora.zip

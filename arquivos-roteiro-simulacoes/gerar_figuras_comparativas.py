@@ -114,7 +114,7 @@ def comparison(data_dir: Path, destination: Path, group, *, case: int,
     decorate(axes[0], xlabel='$x$', ylabel='$u(x,t)$',
              title=f'Caso {case}: perfis em $t={time:.1f}$')
     decorate(axes[1], xlabel='$t$', ylabel=r'$A(t)=\max_i |u_i(t)|$',
-             title=rf'Amplitude máxima após $t={PRIMEIRO_TEMPO_AMPLITUDE:.2f}$'
+             title=rf'Amplitude máxima a partir de $t={PRIMEIRO_TEMPO_AMPLITUDE:.2f}$'
                    .replace('.', '{,}'))
     axes[0].set_xlim(-2, 2)
     for ax in axes:
@@ -188,6 +188,7 @@ def case8_panels(data_dir: Path, destination: Path, frame: int) -> None:
         axes[row, 0].set_xlim(-2, 2)
         axes[row, 0].legend(framealpha=0.95)
         axes[row, 1].legend(framealpha=0.95)
+    fig.suptitle('Caso 8: comparação dos três valores de $b$ para cada $a$')
     save(fig, destination, f'caso_8_por_a_t{time:.1f}'.replace('.', 'p'))
 
 
@@ -211,6 +212,7 @@ def differences_from_b0(data_dir: Path, destination: Path) -> None:
                      title=rf'$a={a:g},\ t={time:.1f}$')
             axes[row, col].set_xlim(-2, 2)
             axes[row, col].legend()
+    fig.suptitle('Caso 8: alteração do perfil causada por mudar $b$ com $a$ fixo')
     save(fig, destination, 'caso_8_diferencas_vs_b0')
 
 
@@ -293,6 +295,7 @@ def main() -> None:
                [(1, -1, 200, 0), CASE6_SHIFT_COMPARISON], case=6,
                frame=32,
                name='caso_6_versus_caso_5_t0p4',
+               note='Comparação controlada: a=1, b=-1 e beta=200; somente x0 muda de 0 para 0,5.',
                detail='initial')
 
     initial_profiles(data_dir, destination, groups[7],
@@ -311,12 +314,14 @@ def main() -> None:
     num_cells = json.loads((path_for(data_dir, ZERO) / 'parametros.json').read_text())['num_cells']
     (destination / 'LEIA-ME.md').write_text(
         '# Figuras comparativas dos Casos 2–8\n\n'
-        'Geradas por `python3 gerar_figuras_comparativas.py` a partir dos dados '
-        f'desta pasta, com N={num_cells} células. Cada figura tem versões PNG e PDF. '
+        'Geradas por `gerar_figuras_comparativas.py` a partir das saídas brutas '
+        f'do Clawpack, com N={num_cells} células. Cada figura tem versões PNG e PDF. '
         'A tabela `amplitudes_tempos_comuns.csv` usa t=0,2; 0,4; 0,6; 0,8. '
         'As duas matrizes do Caso 8 organizam A(t) por linha a e coluna b.\n\n'
-        'O Caso 6 usa o domínio original [-2,2]. Seu pico direito alcança '
-        'o contorno perto de t=0,75; a figura final pode refletir esse efeito. '
+        'As curvas de amplitude começam em t=0,05, inclusive. A Figura 6.4 '
+        'com a referência de d’Alembert é gerada por `sensibilidade.py`.\n\n'
+        'No Caso 6, a trajetória x=0,5+2t alcança o contorno direito em t=0,75. '
+        'Essa estimativa não determina o início de possíveis reflexões. '
         'A comparação adicional do Caso 6 com o Caso 5 mantém a=1, b=-1 e '
         'beta=200, mudando somente x0 de 0 para 0,5.\n\n'
         'O Caso 1 permanece reservado para o estudo de validação e convergência.\n'

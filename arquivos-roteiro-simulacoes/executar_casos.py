@@ -21,7 +21,7 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parent
-CLAW = Path(os.environ.get('CLAW', ROOT.parents[3])).expanduser().resolve()
+CLAW = Path(os.environ.get('CLAW', ROOT / '../../../..')).expanduser().resolve()
 sys.path.insert(0, str(CLAW))
 
 from setrun import setrun

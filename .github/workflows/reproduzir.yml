@@ -1,0 +1,49 @@
+name: Reproduzir resultados
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  reproduzir:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      FC: gfortran
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Preparar dependências
+        run: |
+          python -m pip install -r requirements.txt
+          git clone --branch v5.14.0 --recurse-submodules --depth 1 --shallow-submodules \
+            https://github.com/clawpack/clawpack.git "$RUNNER_TEMP/clawpack"
+          cp solver-referencia/rp1_telegraph.f90 "$RUNNER_TEMP/clawpack/riemann/src/"
+          echo "CLAW=$RUNNER_TEMP/clawpack" >> "$GITHUB_ENV"
+          echo "PYTHONPATH=$RUNNER_TEMP/clawpack" >> "$GITHUB_ENV"
+      - name: Testar os leitores, a análise e o solucionador
+        run: |
+          python -B -m unittest discover -s tests -v
+          python -B -m unittest discover -s arquivos-roteiro-simulacoes -v
+          gfortran -fcheck=all -ffpe-trap=invalid,zero,overflow tests/test_rp1.f90 \
+            arquivos-roteiro-simulacoes/rp1_telegraph.f90 -o "$RUNNER_TEMP/test_rp1"
+          "$RUNNER_TEMP/test_rp1"
+      - name: Executar os quatro estudos e conferir os CSVs
+        run: python reproduzir.py
+      - name: Disponibilizar resultados da execução
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultados-${{ github.sha }}
+          if-no-files-found: error
+          path: |
+            reproducoes/completa/**/*.csv
+            !reproducoes/completa/**/perfis.csv
+            reproducoes/completa/**/*.pdf
+            reproducoes/completa/**/casos.json
+            reproducoes/completa/**/experimento.json

@@ -19,9 +19,9 @@ O Clawpack é localizado por `--claw`, pela variável `CLAW`, pelo pacote Python
 python3 autoconvergencia.py --claw /caminho/para/clawpack --saida resultados_autoconvergencia_nova
 ```
 
-Os requisitos são Python 3.9+, matplotlib 3.6+, make, gfortran e a árvore de fontes do Clawpack Classic. O script usa somente o ambiente existente. `--fc` seleciona o compilador; `--fflags=-O2` registra as flags usadas. Não cria ambientes virtuais nem instala dependências. Não exige nome específico de branch; o nome efetivo é registrado como procedência do build.
+Use um clone Git do projeto e o ambiente do [guia de reprodução](../COMO-REPRODUZIR.md). `--fc` seleciona o compilador; `--fflags=-O2` registra as opções usadas. O script registra o commit e a branch, sem exigir um nome específico de branch.
 
-As saídas ficam em `resultados_autoconvergencia/`, com diretórios `simulacoes/N0032_a1_b1_beta200_x0`, etc. `--saida outra_pasta` é relativo à localização desta aplicação. Identificadores incluem N. O script recompila à força em `build/`, usando cópias dos fontes locais e de todos os fontes Classic enumerados pelo Makefile. Não sobrescreve o executável nem as saídas dos Casos 2–8.
+Com os comandos acima, as saídas ficam em `resultados_autoconvergencia_nova/`, com diretórios `simulacoes/N0032_a1_b1_beta200_x0`, etc. `--saida outra_pasta` é relativo à localização desta aplicação. Identificadores incluem N. O script recompila à força em `build/`, usando cópias dos fontes locais e de todos os fontes Classic enumerados pelo Makefile. Não sobrescreve o executável nem as saídas dos Casos 2–8.
 
 Uma execução só é reutilizada após conferir parâmetros, hashes dos fontes/executável/saídas, dimensões, inicialização, todos os tempos e finitude. Saídas incompletas ou incompatíveis causam erro e são preservadas; use outra `--saida` para uma nova implementação. Para recalcular apenas as tabelas e figuras dos dados já existentes:
 
@@ -51,7 +51,7 @@ Há seis erros (N=32,...,1024) e cinco ordens (N=32,...,512), por componente. E(
 
 O [resumo expandido para a orientação](resumo_autoconvergencia/README.md) está em `resumo_autoconvergencia/`, com PDF, fonte LaTeX e pacote para Overleaf. O [relatório completo](resultados_autoconvergencia/RELATORIO.md) e os [dados tabulados](resultados_autoconvergencia/autoconvergencia.csv) estão em `resultados_autoconvergencia/`.
 
-São versionados os resultados agregados, as figuras e os metadados do estudo. As pastas `build/`, `simulacoes/` e `.mplconfig/` são ignoradas pelo Git e permanecem locais. Em um clone novo, execute primeiro `python3 autoconvergencia.py` para produzir as sete saídas; `--somente-analisar` requer essas saídas brutas, que não estão incluídas no resumo ou no repositório remoto.
+São versionados os resultados agregados, as figuras e os metadados do estudo. As pastas `build/`, `simulacoes/` e `.mplconfig/` permanecem locais. Em um clone novo, use o comando com `--saida resultados_autoconvergencia_nova` para produzir as sete saídas antes de usar `--somente-analisar`.
 
 - `autoconvergencia.csv`: `N,dx,tempo,E_u,p_u,E_ut,p_ut`.
 - `tabela_autoconvergencia.tex`: tabela para inclusão manual, com notação científica.

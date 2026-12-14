@@ -14,13 +14,17 @@ relatar_ok()   { printf '  [ok]    %s\n' "$1"; }
 relatar_falta() { printf '  [falta] %s\n' "$1"; falhas=$((falhas + 1)); }
 
 echo "Ferramentas"
-for ferramenta in gfortran make "$PYTHON"; do
+for ferramenta in git gfortran make "$PYTHON"; do
     if command -v "$ferramenta" >/dev/null 2>&1; then
         relatar_ok "$ferramenta: $(command -v "$ferramenta")"
     else
         relatar_falta "$ferramenta nao encontrado no PATH"
     fi
 done
+
+if command -v git >/dev/null 2>&1 && ! git rev-parse --verify HEAD >/dev/null 2>&1; then
+    relatar_falta "a autoconvergencia requer um clone Git do projeto; veja COMO-REPRODUZIR.md"
+fi
 
 echo
 echo "Pacotes de Python"
@@ -55,7 +59,11 @@ if [ -n "${CLAW:-}" ] && [ -d "${CLAW}/classic/src/1d" ]; then
     done
     solver="${CLAW}/riemann/src/rp1_telegraph.f90"
     if [ -f "$solver" ]; then
-        relatar_ok "solucionador presente em riemann/src"
+        if cmp -s solver-referencia/rp1_telegraph.f90 "$solver"; then
+            relatar_ok "solucionador do Caso 1 confere com solver-referencia"
+        else
+            relatar_falta "$solver difere da variante do Caso 1; confira antes de executar"
+        fi
     else
         relatar_falta "solucionador ausente: copie solver-referencia/rp1_telegraph.f90 para $solver"
     fi
@@ -68,7 +76,10 @@ echo "Arquivos deste repositorio"
 for arquivo in Makefile setrun.py qinit.f90 setprob.f90 src1.f90 \
                solver-referencia/rp1_telegraph.f90 \
                arquivos-roteiro-simulacoes/executar_casos.py \
-                arquivos-roteiro-simulacoes/autoconvergencia.py executar_caso1.py; do
+               arquivos-roteiro-simulacoes/autoconvergencia.py \
+               arquivos-roteiro-simulacoes/sensibilidade.py \
+               arquivos-roteiro-simulacoes/gerar_figuras_comparativas.py \
+               executar_caso1.py convergencia_caso1.py gerar_figuras_caso1.py; do
     if [ -f "$arquivo" ]; then
         relatar_ok "$arquivo"
     else

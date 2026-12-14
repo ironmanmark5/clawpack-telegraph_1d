@@ -1,6 +1,8 @@
 # Simulações dos Casos 2 a 8
 
-Esta pasta reúne as cinco rotinas recebidas da orientadora e a execução dos casos descritos na mensagem de 18/09. O Caso 1, de validação e convergência, permanece fora desta bateria. O arquivo `Roteiro-simulacoes.tex` não estava disponível nesta pasta; a lista de parâmetros abaixo foi transcrita do contexto fornecido pelo autor.
+Esta pasta reúne a bateria paramétrica, a sensibilidade das amplitudes e a
+autoconvergência. Para reproduzir também o Caso 1 e conferir os quatro estudos
+com um comando, veja o [guia de reprodução](../COMO-REPRODUZIR.md).
 
 ## Proveniência e licença
 
@@ -8,12 +10,13 @@ Esta pasta reúne as cinco rotinas recebidas da orientadora e a execução dos c
 
 ## Como executar
 
-Entre nesta pasta e rode:
+Após a instalação descrita no guia, execute a partir da raiz do repositório:
 
 ```bash
 cd arquivos-roteiro-simulacoes
 python3 executar_casos.py --dry-run
 python3 executar_casos.py --saida resultados/reproducao_nova
+python3 gerar_figuras_comparativas.py --dados resultados/reproducao_nova
 ```
 
 Requisitos: `gfortran`, `make`, Python 3.9+, `matplotlib` 3.6+ e a árvore completa do Clawpack. Configure `CLAW` e `PYTHONPATH` como no [guia](../COMO-REPRODUZIR.md). A localização dentro da árvore permite descoberta automática. Também é possível compilar separadamente com `make .exe`. Um teste isolado pode ser feito com `python3 executar_casos.py --casos 2 --saida resultados/teste_novo`.
@@ -31,9 +34,45 @@ O comando direto `python3 setrun.py` usa 1024 células. O executor dos Casos 2�
 
 Cada chamada de simulação recompila o executável `xclaw` a partir dos fontes Classic Clawpack e das rotinas desta pasta. Cada conjunto único de parâmetros é executado uma única vez por bateria. Novas saídas registram hashes dos fontes, do binário e dos dados. Uma execução só é reutilizada quando essas identificações e as validações dos quadros coincidem. Saídas históricas sem proveniência suficiente continuam disponíveis para análise, mas o executor exige outra `--saida` em vez de presumir que vieram do código atual. Não se apagam dados nem se completam manifestos antigos retrospectivamente. Não é necessário editar `setrun.py` entre casos.
 
-Os resultados ficam em `resultados/`, com um diretório por configuração. Cada diretório contém os arquivos `fort.qNNNN` e `fort.tNNNN`, os `claw.data` e `setprob.data` efetivos, `parametros.json`, `amplitude.csv`, `perfis.csv` e `execucao.log`. O índice `casos.json` relaciona cada caso concluído às configurações. `resumo.csv` registra parâmetros e amplitude nos tempos 0,4 e 0,8. As figuras comparativas estão em `resultados/figuras/caso_N.png`, com perfil de u em t=0,4 e amplitude máxima ao longo do tempo. Arquivos `caso_N_t*.png` mostram os perfis em t=0,2, 0,4, 0,6 e 0,8. Os perfis CSV incluem também o frame inicial.
+Dentro do destino de `--saida`, cada configuração tem uma pasta com os quadros
+`fort.*`, entradas, metadados, amplitudes, perfis e log. `casos.json` relaciona
+os casos às configurações e `resumo.csv` registra as amplitudes em 0,4 e 0,8.
+`figuras/` contém gráficos de cada caso. Consulte o
+[dicionário de dados](../docs/DADOS-E-NOMENCLATURA.md) para os formatos.
 
-Para gerar as comparações do roteiro a partir de dados existentes, rode `python3 gerar_figuras_comparativas.py --dados resultados/reproducao_nova`. O destino padrão é `<dados>/figuras_comparativas/`; use `--destino outra_pasta` para não substituir figuras e CSVs existentes. São conferidos tempos, geometria, resolução comum e amplitudes antes das comparações. A análise não executa o solver.
+O último comando lê a bateria completa e grava os gráficos e tabelas em
+`<dados>/figuras_comparativas/`. Para reanalisar sem substituir esses produtos,
+acrescente `--destino outra_pasta`. O gerador confere tempos, geometria,
+resolução e amplitudes; ele precisa dos quadros brutos produzidos pelo executor.
+
+## Sensibilidade da amplitude e amostragem de d'Alembert
+
+Nesta pasta, escolha um destino novo. O programa recompila o executável e
+valida as saídas pelo mesmo procedimento de `executar_casos.py`:
+
+```bash
+python3 sensibilidade.py --saida output_sensibilidade
+```
+
+Para cada malha (400, 800, 1024 e 1600 células), são comparados os valores de
+`b = -1, 0, 1` com `a = 0, beta = 200` e de `beta = 25, 200` com `a = 1, b = -1`.
+O centro é `x0 = 0`. A execução adicional com `b = 0.5` e 400 células completa
+a figura do Caso 3. Em `resumo/`, `sensibilidade.csv` contém os máximos de
+`|u|` em `t = 0.8` e suas diferenças antes do arredondamento. `amostragem.csv`
+compara o máximo numérico com o da solução de d'Alembert nos centros das
+células em cada uma das 65 saídas de `a = b = 0`. A figura em PDF mostra
+as séries a partir de `t = 0.05`. Os [resultados de referência](../resultados/sensibilidade/)
+incluem esses três arquivos.
+
+## Teste do solucionador de Riemann
+
+O teste abaixo deve imprimir `rp1: OK`. Ele não executa o Clawpack.
+
+```bash
+mkdir -p ../reproducoes/testes
+gfortran -fcheck=all -ffpe-trap=invalid,zero,overflow ../tests/test_rp1.f90 rp1_telegraph.f90 -o ../reproducoes/testes/test_rp1
+../reproducoes/testes/test_rp1
+```
 
 ## Parâmetros
 
@@ -49,7 +88,11 @@ Todos os casos usam c=2, domínio [-2,2], N=400 por padrão (ou o valor de `--ce
 | 7 | 1 | -1 | 25; 50; 100; 200 | 0 |
 | 8 | 0; 1; 2 | -1; 0; 1 | 200 | 0 |
 
-São 16 configurações únicas, incluindo uma execução auxiliar para comparar Caso 5 e Caso 6 alterando somente o centro: `a=1`, `b=-1`, `beta=200`, `x0=0` e `x0=0,5`. O Caso 6 do roteiro continua com `a=0,5`, `b=-1`, `beta=25`, `x0=0,5`. Ele usa `z=x-x0` na condição inicial gaussiana e em sua derivada espacial. Seu pulso deslocado se aproxima da fronteira direita por volta de t=0,75; o domínio original foi mantido, portanto os resultados posteriores a esse instante podem incluir influência do contorno. Avalie essa influência antes de interpretá-los como propagação em domínio aberto.
+São 16 configurações únicas, incluindo uma execução auxiliar para comparar
+com o Caso 5 alterando somente o centro: `a=1`, `b=-1`, `beta=200`, `x0=0`
+e `x0=0,5`. O Caso 6 do roteiro usa `z=x-x0` na gaussiana e na derivada
+espacial. A trajetória `x=0,5+2t` chega à fronteira direita em `t=0,75`;
+isso não determina o início da influência do contorno.
 
 O script mede `A(t)=max_i |u_i(t)|`, máximo discreto das aproximações de médias celulares representadas nos centros. Não calcula a solução analítica para a e b não nulos. As figuras diretas e as figuras comparativas têm finalidades distintas; as comparativas também isolam configurações dos Casos 4 a 6.
 

@@ -1,5 +1,10 @@
 # Dependencias em Python dos scripts deste repositorio.
 # O Clawpack nao entra aqui: ele deve ser obtido separadamente, conforme
 # o guia COMO-REPRODUZIR.md, e localizado pelas variaveis CLAW e PYTHONPATH.
-numpy
-matplotlib>=3.6
+# Ambiente de referencia para as figuras e para o GitHub Actions.
+numpy==2.4.6 ; python_version == "3.14"
+matplotlib==3.10.8 ; python_version == "3.14"
+
+# Outras versoes de Python: deixar o pip escolher pacotes compativeis.
+numpy ; python_version != "3.14"
+matplotlib>=3.6 ; python_version != "3.14"
